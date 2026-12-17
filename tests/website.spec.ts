@@ -282,15 +282,28 @@ test.describe("3J Industrial Parts LLC — Foundry Website Verification Suite (D
   test("7. Factory Tour: desktop rail jump, mobile layout, reduced-motion stacking, and all 4 standalone /machines/[slug] pages", async ({
     browser,
   }) => {
-    // 1. Desktop 1440x900: rail click + book health check CTA
+    // 1. Desktop 1440x900: rail click to Stop 04, verify rail stays visible & unoccluded while pinned, then jump back to Stop 03 SMARTT
     const desktopCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const desktopPage = await desktopCtx.newPage();
     await desktopPage.goto("/");
+    await desktopPage.getByTestId("tour-rail-btn-thermatest").click();
+    await expect(desktopPage.getByTestId("tour-stop-thermatest")).toBeVisible({ timeout: 5000 });
+
+    // Rail & Skip link must remain visible below sticky header while pinned at Stop 04
+    const headerBox = await desktopPage.locator("header").boundingBox();
+    const railBox = await desktopPage.getByTestId("tour-rail-btn-smartt").boundingBox();
+    expect(headerBox).not.toBeNull();
+    expect(railBox).not.toBeNull();
+    expect(railBox!.y).toBeGreaterThanOrEqual(headerBox!.height - 1);
+
+    // Click 03 SMARTT from Stop 04 (no force: true — must be genuinely clickable)
     await desktopPage.getByTestId("tour-rail-btn-smartt").click();
     await expect(desktopPage.getByTestId("tour-stop-smartt")).toBeVisible({ timeout: 5000 });
 
     // Book a health check sets Preventative Maintenance / Health Check
-    await desktopPage.getByTestId("tour-health-check-fdu").click({ force: true });
+    await desktopPage.getByTestId("tour-rail-btn-fdu").click();
+    await expect(desktopPage.getByTestId("tour-stop-fdu")).toBeVisible({ timeout: 5000 });
+    await desktopPage.getByTestId("tour-health-check-fdu").click();
     await expect(desktopPage.locator("#quote-urgency")).toHaveValue("Preventative Maintenance / Health Check");
     await desktopCtx.close();
 

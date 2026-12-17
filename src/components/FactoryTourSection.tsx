@@ -141,12 +141,17 @@ export default function FactoryTourSection({
             gsap.set(panel, { autoAlpha: idx === 0 ? 1 : 0 });
           });
 
+          const getHeaderHeight = () => {
+            const hdr = document.querySelector("header");
+            return hdr ? Math.round(hdr.getBoundingClientRect().height) : 104;
+          };
+
           const endDistance = cond?.isMobile ? "+=400%" : "+=600%";
           const tl = gsap.timeline({
             defaults: { ease: "none" },
             scrollTrigger: {
               trigger: stageEl,
-              start: "top top",
+              start: () => `top ${getHeaderHeight()}px`,
               end: endDistance,
               scrub: 0.75,
               pin: true,
@@ -258,7 +263,7 @@ export default function FactoryTourSection({
     }
 
     const targetFraction = targetFractionsRef.current[idx] ?? idx / TOUR_STOPS.length;
-    const targetY = Math.round(st.start + targetFraction * (st.end - st.start));
+    const targetY = Math.max(0, Math.round(st.start + targetFraction * (st.end - st.start)));
     window.scrollTo({ top: targetY, behavior: "smooth" });
     setTimeout(() => {
       if (heading) {
@@ -331,7 +336,7 @@ export default function FactoryTourSection({
         ref={pinStageRef}
         data-testid="factory-tour-stage"
         className={`relative w-full border-b border-[#262626] bg-[#000000] ${
-          isReducedMotion ? "min-h-screen" : "min-h-[100dvh] md:h-[100dvh]"
+          isReducedMotion ? "min-h-screen" : "min-h-[calc(100dvh-104px)] md:h-[calc(100dvh-104px)]"
         }`}
       >
         {/* Top Tour Controls Bar (Chapter Rail + Skip Link) */}
@@ -383,7 +388,7 @@ export default function FactoryTourSection({
           className={`relative w-full ${
             isReducedMotion
               ? "divide-y divide-[#262626]"
-              : "h-[calc(100dvh-58px)] overflow-hidden"
+              : "h-[calc(100dvh-162px)] overflow-hidden"
           }`}
         >
           {TOUR_STOPS.map((stop, idx) => (
