@@ -14,30 +14,21 @@ test.describe("3J Industrial Parts LLC — Foundry Website Verification Suite (D
     const logos = page.locator('img[src="/assets/3j-logo.png"]');
     await expect(logos.first()).toBeVisible();
 
-    // Hero Headline & Tagline
-    await expect(
-      page.getByRole("heading", {
-        name: /Precision Parts & Field Service That Keep Production Running\./i,
-      })
-    ).toBeVisible();
-    await expect(
-      page.getByText("SPARE PARTS | SERVICES | CONSULTING").first()
-    ).toBeVisible();
+    // Factory Tour Stage & Chapter Rail (supersedes HeroMachineSelector)
+    await expect(page.getByTestId("factory-tour-stage")).toBeVisible();
+    await expect(page.getByTestId("tour-rail-btn-fdu")).toBeVisible();
+    await expect(page.getByTestId("tour-rail-btn-mts-1500")).toBeVisible();
+    await expect(page.getByTestId("tour-rail-btn-smartt")).toBeVisible();
+    await expect(page.getByTestId("tour-rail-btn-thermatest")).toBeVisible();
+    await expect(page.getByTestId("skip-tour-link")).toBeVisible();
 
-    // Hero Machine Selector Section
-    const heroSelector = page.getByTestId("hero-machine-selector");
-    await expect(heroSelector).toBeVisible();
-
-    // All 4 confirmed machines exist in the selector
-    await expect(page.getByTestId("machine-card-FDU")).toBeVisible();
-    await expect(page.getByTestId("machine-card-MTS 1500")).toBeVisible();
-    await expect(page.getByTestId("machine-card-SMARTT")).toBeVisible();
-    await expect(
-      page.getByTestId("machine-card-ThermaTest NGIII 5000")
-    ).toBeVisible();
-
-    // Machine detail panel exists
-    await expect(page.getByTestId("machine-detail-panel")).toBeVisible();
+    // Machine Index Strip & Final Conversion Section
+    await expect(page.getByTestId("machine-index-strip")).toBeVisible();
+    await expect(page.getByTestId("machine-index-card-fdu")).toBeVisible();
+    await expect(page.getByTestId("machine-index-card-mts-1500")).toBeVisible();
+    await expect(page.getByTestId("machine-index-card-smartt")).toBeVisible();
+    await expect(page.getByTestId("machine-index-card-thermatest")).toBeVisible();
+    await expect(page.getByTestId("tour-final-conversion")).toBeVisible();
 
     // Verbatim Proof Quote
     await expect(
@@ -191,9 +182,9 @@ test.describe("3J Industrial Parts LLC — Foundry Website Verification Suite (D
     );
     expect(overflowCheck).toBe(true);
 
-    // Verify Hero Machine Selector is visible on mobile
-    await expect(page.getByTestId("hero-machine-selector")).toBeVisible();
-    await expect(page.getByTestId("machine-card-FDU")).toBeVisible();
+    // Verify Factory Tour is visible on mobile
+    await expect(page.getByTestId("factory-tour-stage")).toBeVisible();
+    await expect(page.getByTestId("tour-rail-btn-fdu")).toBeVisible();
 
     // Verify all 5 FDU component labels exist & are readable
     await expect(page.getByTestId("fdu-label-drive-head")).toContainText(
@@ -230,40 +221,22 @@ test.describe("3J Industrial Parts LLC — Foundry Website Verification Suite (D
     expect(MTS_1500_BEATS.length).toBe(6);
   });
 
-  test("6. Hero Machine Selector (1440x900 above-the-fold & interaction suite)", async ({
+  test("6. Factory Tour (1440x900 above-the-fold & interaction suite)", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
 
-    // Acceptance 1: Header + Headline + 4 Machines + Detail Panel + Repair CTA all visible above fold
-    const repairBtn = page.getByTestId("hero-repair-machine-cta");
+    const repairBtn = page.getByTestId("tour-repair-fdu");
     await expect(repairBtn).toBeVisible();
 
     const repairBtnBottom = await repairBtn.evaluate((el) => {
       return el.getBoundingClientRect().bottom;
     });
-    // Button must be within the 900px viewport without scrolling
     expect(repairBtnBottom).toBeLessThanOrEqual(900);
 
-    // Acceptance 2: FDU selected by default, clicking MTS 1500 changes detail panel copy
-    await expect(page.getByTestId("machine-detail-panel")).toContainText(
-      "FDU (Foundry Degassing Unit)"
-    );
-
-    await page.getByTestId("machine-card-MTS 1500").click();
-    await expect(page.getByTestId("machine-detail-panel")).toContainText(
-      "MTS 1500 (Metal Treatment Station)"
-    );
-
-    // Acceptance 3: 'Repair this machine' scrolls to quote form with platform pre-selected and serial focused
-    await page.getByTestId("hero-repair-machine-cta").click();
-
-    // Verify quote platform is now MTS 1500
-    const quotePlatformSelect = page.locator("#quote-platform");
-    await expect(quotePlatformSelect).toHaveValue("MTS 1500");
-
-    // Verify focus is in serial number field
+    await repairBtn.click();
+    await expect(page.locator("#quote-platform")).toHaveValue("FDU");
     await expect(page.locator("#quote-serial")).toBeFocused();
   });
 
@@ -304,5 +277,55 @@ test.describe("3J Industrial Parts LLC — Foundry Website Verification Suite (D
     const messageVal = await page.locator("#quote-message").inputValue();
     expect(messageVal).toContain("Part Family Request: Mass flow controllers for SMARTT");
     expect(messageVal).toContain("SMARTT-2024-5510");
+  });
+
+  test("7. Factory Tour: desktop rail jump, mobile layout, reduced-motion stacking, and all 4 standalone /machines/[slug] pages", async ({
+    browser,
+  }) => {
+    // 1. Desktop 1440x900: rail click + book health check CTA
+    const desktopCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const desktopPage = await desktopCtx.newPage();
+    await desktopPage.goto("/");
+    await desktopPage.getByTestId("tour-rail-btn-smartt").click();
+    await expect(desktopPage.getByTestId("tour-stop-smartt")).toBeVisible({ timeout: 5000 });
+
+    // Book a health check sets Preventative Maintenance / Health Check
+    await desktopPage.getByTestId("tour-health-check-fdu").click({ force: true });
+    await expect(desktopPage.locator("#quote-urgency")).toHaveValue("Preventative Maintenance / Health Check");
+    await desktopCtx.close();
+
+    // 2. Mobile 390x844: no horizontal scroll
+    const mobileCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const mobilePage = await mobileCtx.newPage();
+    await mobilePage.goto("/");
+    await expect(mobilePage.getByTestId("factory-tour-stage")).toBeVisible();
+    const hasOverflow = await mobilePage.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1
+    );
+    expect(hasOverflow).toBe(false);
+    await mobileCtx.close();
+
+    // 3. Reduced motion: all 4 stops visible stacked
+    const rmCtx = await browser.newContext({
+      viewport: { width: 1280, height: 800 },
+      reducedMotion: "reduce",
+    });
+    const rmPage = await rmCtx.newPage();
+    await rmPage.goto("/");
+    for (const slug of ["fdu", "mts-1500", "smartt", "thermatest"]) {
+      await expect(rmPage.getByTestId(`tour-stop-${slug}`)).toBeVisible();
+    }
+    await rmCtx.close();
+
+    // 4. All 4 standalone machine pages + /food-service 404
+    const pCtx = await browser.newContext();
+    const pPage = await pCtx.newPage();
+    for (const slug of ["fdu", "mts-1500", "smartt", "thermatest"]) {
+      const r = await pPage.goto(`/machines/${slug}`);
+      expect(r?.status()).toBe(200);
+    }
+    const fsRes = await pPage.goto("/food-service");
+    expect(fsRes?.status()).toBe(404);
+    await pCtx.close();
   });
 });

@@ -22,6 +22,16 @@ export const metadata: Metadata = {
   },
   description:
     "Precision spare parts, field service, and consulting for aluminum melt-treatment (FDU, MTS 1500, SMARTT, ThermaTest NGIII 5000) across the U.S., plus commercial equipment repair & loaner machines in Cuyahoga County, Ohio Only.",
+  openGraph: {
+    images: [
+      {
+        url: "/tour/og-tour.jpg",
+        width: 1200,
+        height: 630,
+        alt: "3J Industrial Parts — Aluminum Foundry Factory Tour",
+      },
+    ],
+  },
   robots: {
     index: false,
     follow: false,

@@ -44,10 +44,16 @@ export default function QuoteRequestForm({
 
   React.useEffect(() => {
     const handlePrefill = (e: Event) => {
-      const customEvent = e as CustomEvent<{ platform?: string; serial?: string; message?: string }>;
+      const customEvent = e as CustomEvent<{
+        platform?: string;
+        serial?: string;
+        message?: string;
+        urgency?: string;
+      }>;
       if (customEvent.detail?.platform) setPlatform(customEvent.detail.platform);
       if (customEvent.detail?.serial !== undefined) setSerialNumber(customEvent.detail.serial);
       if (customEvent.detail?.message !== undefined) setMessage(customEvent.detail.message);
+      if (customEvent.detail?.urgency) setUrgency(customEvent.detail.urgency);
     };
     window.addEventListener("3j:prefill-quote", handlePrefill);
     return () => window.removeEventListener("3j:prefill-quote", handlePrefill);

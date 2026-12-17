@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import HeroMachineSelector from "@/components/HeroMachineSelector";
+import FactoryTourSection from "@/components/FactoryTourSection";
 import PartSelectorSection from "@/components/PartSelectorSection";
 import FduExplodedScrollSection from "@/components/FduExplodedScrollSection";
 import Mts1500CycleScrollSection from "@/components/Mts1500CycleScrollSection";
@@ -62,6 +62,35 @@ export default function HomePage() {
 
   const handleRepairMachine = (platformId: string) => {
     setQuotePlatform(platformId);
+    window.dispatchEvent(
+      new CustomEvent("3j:prefill-quote", {
+        detail: {
+          platform: platformId,
+          urgency: "Urgent — Line Down / Emergency Dispatch",
+        },
+      })
+    );
+    const target = document.getElementById("quote-request");
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth" });
+    }
+    setTimeout(() => {
+      const serialField = document.getElementById("quote-serial");
+      if (serialField) serialField.focus();
+    }, 400);
+  };
+
+  const handleBookHealthCheck = (platformId: string) => {
+    setQuotePlatform(platformId);
+    window.dispatchEvent(
+      new CustomEvent("3j:prefill-quote", {
+        detail: {
+          platform: platformId,
+          urgency: "Preventative Maintenance / Health Check",
+          message: `Equipment Health Check Request for ${platformId}`,
+        },
+      })
+    );
     const target = document.getElementById("quote-request");
     if (target) {
       target.scrollIntoView({ behavior: "smooth" });
@@ -99,11 +128,12 @@ export default function HomePage() {
   };
 
   return (
-    <div className="bg-[#000000] text-white overflow-x-hidden">
-      {/* SECTION 1.1: NEW ABOVE-THE-FOLD MACHINE SELECTOR HERO (SUPERSEDES SCHEMATIC) */}
-      <HeroMachineSelector
+    <div className="bg-[#000000] text-white overflow-x-clip">
+      {/* SECTION 1.1: FACTORY TOUR (PHASE 1 — REPLACES HERO MACHINE SELECTOR) */}
+      <FactoryTourSection
         onRepairMachine={handleRepairMachine}
         onBrowseParts={handleBrowseParts}
+        onBookHealthCheck={handleBookHealthCheck}
       />
 
       {/* SECTION 1.2: PROOF & CREDIBILITY STRIP (KEPT UNCHANGED) */}
